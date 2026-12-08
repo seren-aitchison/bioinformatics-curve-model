@@ -1,0 +1,7 @@
+lineage,n_tested,n_fdr_lt_0.05,n_fdr_lt_0.05_and_abs_diff_ge_1,max_abs_mean_diff
+MELANOMA,6830,767,303,3.79
+LEUKEMIA,6830,699,282,5.56
+COLON,6830,698,242,4.87
+RENAL,6830,522,195,3.82
+OVARIAN,6830,30,8,4.06
+BREAST,6830,20,4,2.61
