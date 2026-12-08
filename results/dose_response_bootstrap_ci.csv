@@ -1,0 +1,3 @@
+cohort,n_valid_boot,ic50_median,ic50_ci95_low,ic50_ci95_high,hill_median,hill_ci95_low,hill_ci95_high
+Resistant Mutant,250,150.48,141.92,159.09,0.93,0.894,0.976
+Wild-Type (Sensitive),241,11.42,10.41,12.65,1.092,1.022,1.155

@@ -8,7 +8,8 @@ pipeline_scripts <- c(
   "scripts/06_multilineage_and_sensitivity.R",
   "scripts/07_sample_correlation_and_outlier_qc.R",
   "scripts/08_pca_loadings_and_variance.R",
-  "scripts/09_cv_confusion_and_f1.R"
+  "scripts/09_cv_confusion_and_f1.R",
+  "scripts/10_dose_response_bootstrap_ic50.R"
 )
 
 for (scr in pipeline_scripts) {
