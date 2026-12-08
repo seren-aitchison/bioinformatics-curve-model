@@ -1,0 +1,2 @@
+n_pairs,median_pearson_r,median_spearman_rho,n_strong_pos_pearson_gt_0.7,n_strong_neg_pearson_lt_neg0.7,median_abs_r_minus_rho,max_abs_r_minus_rho
+4950,0.0818,0.1164,62,0,0.0459,0.4648

@@ -5,6 +5,11 @@ dir.create("results", showWarnings = FALSE)
 
 expr_mat <- NCI60$data
 cancer_type <- NCI60$labs
+cell_ids <- rownames(expr_mat)
+if (is.null(cell_ids)) {
+  cell_ids <- paste0("Sample_", seq_len(nrow(expr_mat)))
+}
+sample_labels_vec <- paste0(cell_ids, " [", cancer_type, "]")
 
 gene_vars <- apply(expr_mat, 2, var, na.rm = TRUE)
 top40_idx <- order(gene_vars, decreasing = TRUE)[seq_len(min(40, length(gene_vars)))]
@@ -12,36 +17,27 @@ sub_expr <- expr_mat[, top40_idx, drop = FALSE]
 
 sub_scaled <- scale(sub_expr)
 sub_scaled[is.na(sub_scaled)] <- 0
+rownames(sub_scaled) <- sample_labels_vec
 
 sample_dist <- dist(sub_scaled, method = "euclidean")
 sample_hc <- hclust(sample_dist, method = "ward.D2")
-sample_order <- sample_hc$labels[sample_hc$order]
+sample_levels <- sample_labels_vec[sample_hc$order]
 
 probe_cor <- cor(sub_scaled, method = "pearson", use = "pairwise.complete.obs")
 probe_cor[is.na(probe_cor)] <- 0
 probe_dist <- as.dist(1 - probe_cor)
 probe_hc <- hclust(probe_dist, method = "complete")
-probe_order <- probe_hc$labels[probe_hc$order]
+probe_levels <- colnames(sub_scaled)[probe_hc$order]
 
-heat_df <- as_tibble(sub_scaled, rownames = "cell_line") %>%
-  mutate(
-    cancer_type = cancer_type,
-    sample_label = paste0(cell_line, " [", cancer_type, "]")
-  ) %>%
+heat_df <- as_tibble(sub_scaled, rownames = "sample_label") %>%
   pivot_longer(
-    cols = -c(cell_line, cancer_type, sample_label),
+    cols = -sample_label,
     names_to = "probe",
     values_to = "z_expr"
-  )
-
-label_lookup <- heat_df %>%
-  distinct(cell_line, sample_label) %>%
-  deframe()
-
-heat_df <- heat_df %>%
+  ) %>%
   mutate(
-    sample_ordered = factor(label_lookup[sample_order], levels = label_lookup[sample_order]),
-    probe_ordered  = factor(probe, levels = probe_order)
+    sample_ordered = factor(sample_label, levels = sample_levels),
+    probe_ordered  = factor(probe, levels = probe_levels)
   )
 
 p_heat <- ggplot(heat_df, aes(x = probe_ordered, y = sample_ordered, fill = z_expr)) +
