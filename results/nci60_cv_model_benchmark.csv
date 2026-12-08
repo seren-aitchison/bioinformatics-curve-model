@@ -1,4 +1,4 @@
 model,n_samples,n_lineages,cv_folds,oof_accuracy
-Ridge Multinomial (alpha = 0),57,8,5,0.3684210526315789
-Lasso Multinomial (alpha = 1),57,8,5,0.2807017543859649
-Majority Baseline,57,8,5,0.10526315789473684
+Ridge Multinomial (alpha = 0),52,7,5,0.75
+Lasso Multinomial (alpha = 1),52,7,5,0.6538461538461539
+Majority Baseline,52,7,5,0.15384615384615385

@@ -5,7 +5,9 @@ pipeline_scripts <- c(
   "scripts/03_cv_lineage_classifier.R",
   "scripts/04_pathway_and_signature_enrichment.R",
   "scripts/05_clustering_heatmap_and_coexpression.R",
-  "scripts/06_multilineage_and_sensitivity.R"
+  "scripts/06_multilineage_and_sensitivity.R",
+  "scripts/07_sample_correlation_and_outlier_qc.R",
+  "scripts/08_pca_loadings_and_variance.R"
 )
 
 for (scr in pipeline_scripts) {

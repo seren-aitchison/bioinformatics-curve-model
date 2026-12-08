@@ -2,16 +2,15 @@ library(tidyverse)
 library(ISLR2)
 library(glmnet)
 
-setwd("~/Desktop/bioinformatics-curve-model")
 dir.create("results", showWarnings = FALSE)
-
 set.seed(42)
 
 expr_mat <- NCI60$data
 cancer_type <- NCI60$labs
 
+# Require >= 6 samples per lineage so outer and inner folds retain every class
 lineage_counts <- table(cancer_type)
-keep_lineages <- names(lineage_counts[lineage_counts >= 4])
+keep_lineages <- names(lineage_counts[lineage_counts >= 6])
 
 keep_idx <- cancer_type %in% keep_lineages
 X <- expr_mat[keep_idx, , drop = FALSE]
@@ -23,24 +22,30 @@ X <- X[, !is.na(col_vars) & col_vars > 1e-8, drop = FALSE]
 n_samples <- nrow(X)
 k_folds <- 5
 
-folds <- integer(n_samples)
-for (lvl in levels(y)) {
-  lvl_idx <- which(y == lvl)
-  folds[lvl_idx] <- rep(seq_len(k_folds), length.out = length(lvl_idx))[sample(length(lvl_idx))]
+make_stratified_folds <- function(y_vec, k) {
+  f_out <- integer(length(y_vec))
+  for (lvl in levels(y_vec)) {
+    idx <- which(y_vec == lvl)
+    f_out[idx] <- rep(seq_len(k), length.out = length(idx))[sample(length(idx))]
+  }
+  f_out
 }
+
+folds <- make_stratified_folds(y, k_folds)
 
 oof_preds_lasso <- character(n_samples)
 oof_preds_ridge <- character(n_samples)
 oof_preds_maj   <- character(n_samples)
-
 selected_features_list <- list()
+
+n_inner <- 3L
 
 for (f in seq_len(k_folds)) {
   train_idx <- which(folds != f)
   test_idx  <- which(folds == f)
 
   X_train <- X[train_idx, , drop = FALSE]
-  y_train <- y[train_idx]
+  y_train <- factor(as.character(y[train_idx]), levels = levels(y))
   X_test  <- X[test_idx, , drop = FALSE]
 
   train_means <- colMeans(X_train)
@@ -53,13 +58,14 @@ for (f in seq_len(k_folds)) {
   maj_class <- names(sort(table(y_train), decreasing = TRUE))[1]
   oof_preds_maj[test_idx] <- rep(maj_class, length(test_idx))
 
-  n_inner <- min(5, length(y_train))
+  inner_foldid <- make_stratified_folds(y_train, n_inner)
+
   cv_lasso <- cv.glmnet(
     x = X_train_sc,
     y = y_train,
     family = "multinomial",
     alpha = 1,
-    nfolds = n_inner
+    foldid = inner_foldid
   )
 
   cv_ridge <- cv.glmnet(
@@ -67,7 +73,7 @@ for (f in seq_len(k_folds)) {
     y = y_train,
     family = "multinomial",
     alpha = 0,
-    nfolds = n_inner
+    foldid = inner_foldid
   )
 
   pred_lasso <- predict(cv_lasso, newx = X_test_sc, s = "lambda.min", type = "class")[, 1]
@@ -107,6 +113,7 @@ cv_summary <- tibble(
   arrange(desc(oof_accuracy))
 
 write_csv(cv_summary, "results/nci60_cv_model_benchmark.csv")
+print(cv_summary)
 
 feature_stability <- if (length(selected_features_list) > 0) {
   bind_rows(selected_features_list) %>%
