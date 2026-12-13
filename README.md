@@ -1,5 +1,7 @@
 # Bioinformatics & Dose-Response Modeling in R
 
+[![Reproduce pipeline](https://github.com/seren-aitchison/bioinformatics-curve-model/actions/workflows/reproduce.yml/badge.svg)](https://github.com/seren-aitchison/bioinformatics-curve-model/actions/workflows/reproduce.yml)
+
 End-to-end R analysis pipeline investigating **nonlinear pharmacodynamic dose-response modeling**, **bootstrap `IC50` uncertainty**, and **multi-lineage cancer transcriptomics (`NCI60`)**. Built with leakage-aware cross-validation, multiple-testing control, and multi-criteria feature prioritization to mirror reproducible computational biology workflows.
 
 ## Scientific Focus & Key Takeaways
