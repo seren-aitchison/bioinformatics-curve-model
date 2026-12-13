@@ -36,9 +36,7 @@ fit_strain <- function(df) {
 }
 
 models <- sim_data %>%
-  group_by(strain) %>%
-  group_split() %>%
-  set_names(c("Wild-Type (WF)", "Resistant Mutant (MF)")) %>%
+  split(.$strain) %>%
   map(fit_strain)
 
 fitted_curves <- map_dfr(models, "grid", .id = "strain")
