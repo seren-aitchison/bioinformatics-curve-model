@@ -1,7 +1,6 @@
 library(tidyverse)
 library(ISLR2)
 
-setwd("~/Desktop/bioinformatics-curve-model")
 dir.create("results", showWarnings = FALSE)
 
 expr_mat <- NCI60$data
